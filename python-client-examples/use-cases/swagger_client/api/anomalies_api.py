@@ -113,7 +113,7 @@ class AnomaliesApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/anomalies', 'PUT',
@@ -274,7 +274,7 @@ class AnomaliesApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/anomalies', 'GET',
@@ -369,7 +369,7 @@ class AnomaliesApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/anomalies/{id}', 'GET',
@@ -464,7 +464,7 @@ class AnomaliesApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/anomalies/{id}/source-record', 'GET',
@@ -571,7 +571,7 @@ class AnomaliesApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/anomalies/{id}', 'PUT',

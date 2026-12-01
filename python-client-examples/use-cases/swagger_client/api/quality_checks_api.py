@@ -109,7 +109,7 @@ class QualityChecksApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/quality-checks', 'PUT',
@@ -206,7 +206,7 @@ class QualityChecksApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/quality-checks', 'POST',
@@ -305,7 +305,7 @@ class QualityChecksApi(object):
 
         body_params = None
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/quality-checks/{id}', 'DELETE',
@@ -398,7 +398,7 @@ class QualityChecksApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/quality-checks/{id}', 'GET',
@@ -493,7 +493,7 @@ class QualityChecksApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/quality-checks/specifications/rules', 'GET',
@@ -618,7 +618,7 @@ class QualityChecksApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/quality-checks', 'GET',
@@ -723,7 +723,7 @@ class QualityChecksApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/quality-checks/{id}/favorite', 'PATCH',
@@ -828,7 +828,7 @@ class QualityChecksApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/quality-checks/{id}', 'PUT',

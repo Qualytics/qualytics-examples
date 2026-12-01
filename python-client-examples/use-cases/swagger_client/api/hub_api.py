@@ -101,7 +101,7 @@ class HubApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/bootstrap', 'GET',
@@ -188,7 +188,7 @@ class HubApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/', 'GET',
@@ -279,7 +279,7 @@ class HubApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/insights', 'GET',
@@ -402,7 +402,7 @@ class HubApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/metrics', 'GET',
@@ -513,7 +513,7 @@ class HubApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/scan-metrics', 'GET',
@@ -600,7 +600,7 @@ class HubApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/status', 'GET',

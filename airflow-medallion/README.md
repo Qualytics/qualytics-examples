@@ -25,20 +25,16 @@ A(lc_qscan_raw) --> B(lc_check_scan_raw) --> C(lc_append_raw_to_bronze) --> D(lc
 
 **/qualytics/.env** : This file is not in the repository but needs to be created.   It stores your Qualytics credentials
 ```
-AUTH0_DOMAIN = "[Auth domain]"
-AUTH0_AUDIENCE = "[Your Audience]"
-AUTH0_ORGANIZATION = ""
-AUTH0_CLIENT_ID = "[Your Client ID]"
-AUTH0_CLIENT_SECRET = "[You Client Secret]"
+QUALYTICS_API_TOKEN = "[Your Qualytics API token]"
 SNOWFLAKE_USER="[Your Snowflake User]"
 SNOWFLAKE_PASSWORD="[Snowflake Password]"
 SNOWFLAKE_ACCOUNT="[Snowflake Account]"
 ```
-> Contact Qualytics for details
+> Generate the API token in Qualytics under **Settings → Tokens**
 
->  Note: The Qualytics code requires the following python modules:  jose, dotenv, requests, json, snowflake-connector
+>  Note: The Qualytics code requires the following python modules:  dotenv, requests, json, snowflake-connector
 
-**/qualytics/auth/get_token.py** : Calls Qualytics REST API to request an authentication Token for a Qualytics environment
+**/qualytics/auth/get_token.py** : Builds the authorization header from your Qualytics API token
 
 **/qualytics/anomalies/airflow_stop_on_anomaly.py** : Executes query to check for STOP anomalies
 

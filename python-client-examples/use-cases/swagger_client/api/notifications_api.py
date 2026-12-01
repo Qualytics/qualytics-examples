@@ -109,7 +109,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/user-notifications/acknowledge/{id}', 'PUT',
@@ -208,7 +208,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/user-notifications/acknowledge', 'PUT',
@@ -307,7 +307,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/notification-rules', 'POST',
@@ -400,7 +400,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/notification-rules/{id}', 'DELETE',
@@ -485,7 +485,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/notification-receiver/specifications', 'GET',
@@ -580,7 +580,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/notification-rules/{id}', 'GET',
@@ -665,7 +665,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/notification-rules/tokens', 'GET',
@@ -760,7 +760,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/notification-rules', 'GET',
@@ -855,7 +855,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/user-notifications/{id}', 'GET',
@@ -946,7 +946,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/user-notifications', 'GET',
@@ -1053,7 +1053,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/notification-rules/{id}/muted', 'PATCH',
@@ -1160,7 +1160,7 @@ class NotificationsApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/notification-rules/{id}', 'PUT',

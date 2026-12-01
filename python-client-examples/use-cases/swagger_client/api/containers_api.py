@@ -113,7 +113,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers', 'POST',
@@ -204,7 +204,7 @@ class ContainersApi(object):
 
         body_params = None
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}', 'DELETE',
@@ -295,7 +295,7 @@ class ContainersApi(object):
 
         body_params = None
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}/freshness-sla', 'DELETE',
@@ -390,7 +390,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}', 'GET',
@@ -485,7 +485,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}/fields', 'GET',
@@ -588,7 +588,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}/field-profiles/{field_name}', 'GET',
@@ -701,7 +701,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}/field-profiles', 'GET',
@@ -796,7 +796,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}/profile', 'GET',
@@ -891,7 +891,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}/scan', 'GET',
@@ -1005,7 +1005,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers', 'GET',
@@ -1112,7 +1112,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}', 'PUT',
@@ -1219,7 +1219,7 @@ class ContainersApi(object):
             ['application/json'])  # noqa: E501
 
         # Authentication setting
-        auth_settings = ['Auth0HTTPBearer', 'Auth0ImplicitBearer']  # noqa: E501
+        auth_settings = ['HTTPBearer', 'ImplicitBearer']  # noqa: E501
 
         return self.api_client.call_api(
             '/api/containers/{id}/freshness-sla', 'PUT',

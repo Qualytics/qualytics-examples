@@ -224,7 +224,7 @@ class Configuration(six.with_metaclass(TypeWithDefault, object)):
         :return: The Auth Settings information dict.
         """
         return {
-            'Auth0ImplicitBearer':
+            'ImplicitBearer':
                 {
                     'type': 'oauth2',
                     'in': 'header',

@@ -1,37 +1,31 @@
-from __future__ import print_function
-import time
-import swagger_client
-from swagger_client.rest import ApiException
-from pprint import pprint
+"""Start one operation from the command line and wait for its result."""
 
-# Configure API client with credentials from .env file
-# The configuration reads API_TOKEN (Personal Access Token) and API_BASE_URL from the environment
-configuration = swagger_client.Configuration()
+import argparse
 
-# Update the payloads with the specifics for your needs.  See the official docs (Note that "demo" can be replaed in this URL to load the docs from your deployment) for the expected schema and valid values: https://demo.qualytics.io/api/docs#tag/operations/operation/create_operation
-data_profile = {
-	"datastore_id": 0,
-	"type": "profile",
-	"infer_constraints": True
-}
-data_scan = {
-	"datastore_id": 0,
-	"type": "scan",
-	"incremental": True
-}
 
-data_catalog = {
-    "datastore_id": 0,
-    "type": "catalog",
-    "recreate": True
-}
-# create an instance of the API class
-api_instance = swagger_client.OperationsApi(swagger_client.ApiClient(configuration))
-body = swagger_client.Operation3() # Operation3 |
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=["sync", "profile", "scan"])
+    parser.add_argument("datastore_id", type=int)
+    parser.add_argument("--timeout", type=int, default=300, help="Seconds to wait")
+    args = parser.parse_args()
+    if args.datastore_id <= 0 or args.timeout <= 0:
+        parser.error("Supply a positive datastore ID and timeout")
 
-try:
-    # Create Operation
-    api_response = api_instance.create_operation(data_profile) # [profile| scan| catalog]
-    pprint(api_response)
-except ApiException as e:
-    print("Exception when calling OperationsApi->create_operation: %s\n" % e)
+    # Defer client configuration so --help works without credentials.
+    import run_operation
+
+    commands = {
+        "sync": run_operation.run_sync_operation_example,
+        "profile": run_operation.run_profile_operation_example,
+        "scan": run_operation.run_scan_operation_example,
+    }
+    operation = commands[args.operation](args.datastore_id)
+    if operation is None:
+        raise SystemExit("Could not start the operation")
+    operation_id = operation["id"] if isinstance(operation, dict) else operation.id
+    run_operation.wait_for_operation_example(operation_id, timeout=args.timeout)
+
+
+if __name__ == "__main__":
+    main()

@@ -20,7 +20,7 @@ from swagger_client.rest import ApiException
 from swagger_client.custom_api_client import CustomApiClient
 
 # Configure API client with credentials from .env file
-# The configuration reads API_TOKEN (Personal Access Token) and API_BASE_URL from the environment
+# The configuration reads PERSONAL_ACCESS_TOKEN (Personal Access Token) and API_BASE_URL from the environment
 configuration = swagger_client.Configuration()
 
 # Create an instance of the API class using CustomApiClient
@@ -28,48 +28,24 @@ configuration = swagger_client.Configuration()
 api_instance = swagger_client.OperationsApi(CustomApiClient(configuration))
 
 
-def run_catalog_operation_example(datastore_id, recreate=False, prune=True, include=None):
-    """
-    Run a catalog operation to discover containers in a datastore.
-
-    Args:
-        datastore_id (int): The ID of the datastore to catalog
-        recreate (bool): Whether to recreate the catalog from scratch
-        prune (bool): Whether to remove containers no longer found in the source
-        include (list): Optional list of container name patterns to include
-    """
-    # Create the old-style Swagger model instance
-    body = swagger_client.CreateCatalogOperation(
-        type='catalog',
-        datastore_id=datastore_id,
-        recreate=recreate,
-        prune=prune,
-        include=include
-    )
-
-    try:
-        # Call the API using the swagger client
-        api_response = api_instance.create_operation(body=body)
-
-        print(f"Successfully started catalog operation for datastore {datastore_id}")
-
-        # Handle response - could be an object or a dict
-        if isinstance(api_response, dict):
-            operation_id = api_response.get('id', 'N/A')
-        elif hasattr(api_response, 'id'):
-            operation_id = api_response.id
-        else:
-            operation_id = 'N/A'
-
-        print(f"Operation ID: {operation_id}")
-        pprint(api_response)
-        return api_response
-    except ApiException as e:
-        print("Exception when calling OperationsApi->create_operation: %s\n" % e)
-        return None
+def run_sync_operation_example(datastore_id, recreate=False, prune=False, include=None):
+    """Discover tables and views without pruning or restoring containers by default."""
+    # The bundled client predates Sync. Send the current JSON body as a dictionary.
+    body = {
+        "type": "sync",
+        "datastore_id": datastore_id,
+        "include": include or ["table", "view"],
+        "prune": prune,
+        "recreate": recreate,
+        "collect_lineage": False,
+    }
+    operation = api_instance.create_operation(body=body, _request_timeout=30)
+    operation_id = operation["id"] if isinstance(operation, dict) else operation.id
+    print(f"Started Sync operation {operation_id}")
+    return operation
 
 
-def run_profile_operation_example(datastore_id, container_names=None, infer_constraints=True,
+def run_profile_operation_example(datastore_id, container_names=None,
                                    max_records_analyzed_per_partition=None):
     """
     Run a profile operation to analyze data quality and infer constraints.
@@ -77,7 +53,6 @@ def run_profile_operation_example(datastore_id, container_names=None, infer_cons
     Args:
         datastore_id (int): The ID of the datastore to profile
         container_names (list): Optional list of specific container names to profile
-        infer_constraints (bool): Whether to infer quality check constraints from the data
         max_records_analyzed_per_partition (int): Optional limit on records to analyze per partition
     """
     # Create the old-style Swagger model instance
@@ -85,13 +60,12 @@ def run_profile_operation_example(datastore_id, container_names=None, infer_cons
         type='profile',
         datastore_id=datastore_id,
         container_names=container_names,
-        infer_constraints=infer_constraints,
         max_records_analyzed_per_partition=max_records_analyzed_per_partition
     )
 
     try:
         # Call the API using the swagger client
-        api_response = api_instance.create_operation(body=body)
+        api_response = api_instance.create_operation(body=body, _request_timeout=30)
 
         print(f"Successfully started profile operation for datastore {datastore_id}")
 
@@ -112,7 +86,7 @@ def run_profile_operation_example(datastore_id, container_names=None, infer_cons
 
 
 def run_scan_operation_example(datastore_id, container_names=None, incremental=True,
-                                remediation='none', max_records_analyzed_per_partition=None):
+                                max_records_analyzed_per_partition=None):
     """
     Run a scan operation to check data against quality constraints.
 
@@ -120,7 +94,6 @@ def run_scan_operation_example(datastore_id, container_names=None, incremental=T
         datastore_id (int): The ID of the datastore to scan
         container_names (list): Optional list of specific container names to scan
         incremental (bool): Whether to scan only new/changed data since last scan
-        remediation (str): Remediation strategy - 'none', 'anomaly', or 'record'
         max_records_analyzed_per_partition (int): Optional limit on records to analyze per partition
     """
     # Create the old-style Swagger model instance
@@ -129,13 +102,13 @@ def run_scan_operation_example(datastore_id, container_names=None, incremental=T
         datastore_id=datastore_id,
         container_names=container_names,
         incremental=incremental,
-        remediation=remediation,
+        remediation=None,  # Omit the generated model's obsolete default.
         max_records_analyzed_per_partition=max_records_analyzed_per_partition
     )
 
     try:
         # Call the API using the swagger client
-        api_response = api_instance.create_operation(body=body)
+        api_response = api_instance.create_operation(body=body, _request_timeout=30)
 
         print(f"Successfully started scan operation for datastore {datastore_id}")
 
@@ -181,7 +154,7 @@ def get_recent_operations_example(datastore_id=None, operation_type=None, finish
 
     Args:
         datastore_id (int): Filter by datastore ID
-        operation_type (str): Filter by operation type - 'catalog', 'profile', or 'scan'
+        operation_type (str): Filter by operation type - 'sync', 'profile', or 'scan'
         finished (bool): Filter by finished status
         result (str): Filter by result - 'success' or 'failure'
         page (int): Page number for pagination (starts at 1, not 0)
@@ -243,67 +216,36 @@ def abort_operation_example(operation_id):
 
 
 def wait_for_operation_example(operation_id, poll_interval=5, timeout=300):
-    """
-    Wait for an operation to complete by polling its status.
-
-    Args:
-        operation_id (int): The ID of the operation to wait for
-        poll_interval (int): Seconds to wait between status checks
-        timeout (int): Maximum seconds to wait before giving up
-
-    Returns:
-        The final operation response, or None if timeout/error
-    """
-    print(f"Waiting for operation {operation_id} to complete...")
-    start_time = time.time()
-
+    """Return a successful operation or raise on failure, abort or timeout."""
+    deadline = time.monotonic() + timeout
     while True:
-        try:
-            # Get current operation status
-            api_response = api_instance.get_operation(id=operation_id)
-
-            # Extract status from response
-            if isinstance(api_response, dict):
-                status = api_response.get('status', {})
-                finished = status.get('finished', False) if isinstance(status, dict) else False
-                result = status.get('result') if isinstance(status, dict) else None
-            elif hasattr(api_response, 'status'):
-                status = api_response.status
-                finished = getattr(status, 'finished', False) if status else False
-                result = getattr(status, 'result', None) if status else None
-            else:
-                print("Warning: Could not determine operation status")
-                finished = False
-                result = None
-
-            if finished:
-                print(f"\nOperation {operation_id} completed with result: {result}")
-                pprint(api_response)
-                return api_response
-
-            # Check timeout
-            elapsed = time.time() - start_time
-            if elapsed > timeout:
-                print(f"\nTimeout waiting for operation {operation_id} after {timeout} seconds")
-                return None
-
-            # Wait before next poll
-            print(f"Operation still running... (elapsed: {int(elapsed)}s)")
-            time.sleep(poll_interval)
-
-        except ApiException as e:
-            print("Exception when polling operation status: %s\n" % e)
-            return None
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Timed out waiting for operation {operation_id}")
+        # The client accepts a (connect, read) timeout pair in seconds.
+        seconds = min(30, remaining)
+        operation = api_instance.get_operation(
+            id=operation_id, _request_timeout=(seconds, seconds)
+        )
+        # Progress lives in status. The lifecycle result is on the operation itself.
+        result = operation.get("result") if isinstance(operation, dict) else operation.result
+        print(f"Operation {operation_id}: {result}")
+        if result == "success":
+            return operation
+        if result not in ("queued", "running"):
+            raise RuntimeError(f"Operation {operation_id} returned result {result!r}")
+        time.sleep(min(poll_interval, max(0, deadline - time.monotonic())))
 
 
 if __name__ == '__main__':
     # Uncomment the example you want to run:
 
-    # Example 1: Run a catalog operation
-    # run_catalog_operation_example(datastore_id=1734, recreate=False)
+    # Example 1: Run Sync and wait for it to finish
+    # operation = run_sync_operation_example(datastore_id=1734)
+    # wait_for_operation_example(operation["id"])
 
     # Example 2: Run a profile operation
-    # run_profile_operation_example(datastore_id=1734, infer_constraints=True)
+    # run_profile_operation_example(datastore_id=1734)
 
     # Example 3: Run a scan operation
     # run_scan_operation_example(datastore_id=1734, incremental=True)
@@ -312,7 +254,7 @@ if __name__ == '__main__':
     # run_scan_operation_example(datastore_id=1734, container_names=["CUSTOMER", "ORDERS"])
 
     # Example 5: Get a specific operation by ID
-    #get_operation_by_id_example(76030)
+    # get_operation_by_id_example(76030)
 
     # Example 6: Get recent operations for a datastore
     # get_recent_operations_example(datastore_id=1734, size=10)

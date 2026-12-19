@@ -38,7 +38,17 @@ SNOWFLAKE_ACCOUNT="[Snowflake Account]"
 
 **/qualytics/anomalies/airflow_stop_on_anomaly.py** : Executes query to check for STOP anomalies
 
-**/qualytics/scan_functions/scan_data.py** : Calls Qualytics REST API to initation a SCAN operation
+**[Scan task](qualytics/scan_functions/scan_data.py)**
+
+Each scan task submits an incremental scan and polls the operation's `result`.
+Only `success` lets downstream tasks proceed. A failed or aborted scan,
+an unexpected result, a missing datastore or an HTTP error fails the task.
+The default wait is one hour. Set `timeout` in the PythonOperator's `op_kwargs`
+to change the wait in seconds. A timeout does not cancel the remote scan,
+so check its operation ID in Qualytics before retrying.
+
+A successful scan can still find anomalies. The separate `lc_check_scan_raw`
+task checks for the `STOP` tag before loading Bronze.
 
 
 # Airflow Server

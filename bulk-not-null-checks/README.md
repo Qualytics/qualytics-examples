@@ -58,22 +58,28 @@ The script makes exactly four kinds of calls, in this order.
 In the Qualytics API, tables (and views and files) are called **containers**.
 
 ```
-GET {BASE_URL}/api/containers?datastore={DATASTORE_ID}&size=100
+GET {BASE_URL}/api/containers?datastore={DATASTORE_ID}&sort_id=asc&page=1&size=100
 ```
 
 - `datastore` filters to one datastore.
 - `size` is the page size (results are paginated; the response has an
   `items` list plus `total` / `page` bookkeeping).
 
-Each item in `items` gives us the table's `id` and `name`.
+The script reads all pages before matching `TABLE_NAMES`, so a table on a
+later page can still be selected. Each item supplies the table's `id` and `name`.
 
 ### 2. `GET /api/fields` — list the columns of a table
 
 Columns are called **fields**.
 
 ```
-GET {BASE_URL}/api/fields?container_id={TABLE_ID}&size=100
+GET {BASE_URL}/api/fields?container_id={TABLE_ID}&page=1&size=100
 ```
+
+For each selected table the script starts at page 1 and reads until it has
+the reported total. An HTTP error, repeated ID, unexpected page, changing
+total or premature empty page stops extraction before any tag or check is
+created. `MAX_CHECKS` still limits new checks across all tables.
 
 Each item gives us the column's `name`, `id`, and declared data `type`
 (e.g. `Integral`, `Fractional`, `String`, `Timestamp`). The script gathers

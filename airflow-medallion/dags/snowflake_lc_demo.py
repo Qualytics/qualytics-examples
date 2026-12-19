@@ -2,7 +2,6 @@ from datetime import datetime
 from airflow import DAG
 from airflow.providers.snowflake.operators.snowflake import SnowflakeOperator
 from airflow.operators.python_operator import PythonOperator
-import snowflake.connector
 import sys, os
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '<REPO PATH>/home/ubuntu/code/qualytics-examples/airflow-medallion', 'qualytics'))
@@ -11,7 +10,6 @@ from great_expectations_provider.operators.great_expectations import GreatExpect
 
 from auth.get_token import get_token
 from scan_functions.scan_data import run_scan
-from datetime import datetime
 from anomalies.airflow_stop_on_anomaly import check
 
 SNOWFLAKE_CONN_ID = 'qualytics_snowflake'
@@ -66,7 +64,7 @@ LOAD_SILVER_TABLE_CMD = (
                  cast(substring(earliest_cr_line, 5, 4) as float) earliest_year,
                  cast(substring(issue_d, 5, 4) as float) - cast(substring(earliest_cr_line, 5, 4) as float) credit_length_in_years,
                  earliest_cr_line,
-                 cast(trim(regexp_replace(trim(regexp_replace(trim(regexp_replace(emp_length, '([ ]*+[a-zA-Z].*)|(n/a)', '')), '< 1', '0') ), '10\\\+', '10')) as float) emp_length,
+                 cast(trim(regexp_replace(trim(regexp_replace(trim(regexp_replace(emp_length, '([ ]*+[a-zA-Z].*)|(n/a)', '')), '< 1', '0') ), '10\\\\+', '10')) as float) emp_length,
                  trim(replace(verification_status, 'Source Verified', 'Verified')) verification_status,
                  total_pymnt,
                  loan_amnt,
@@ -136,7 +134,7 @@ LOAD_SILVER_TABLE_REMEDIATED_CMD = (
                       cast(substring(earliest_cr_line, 5, 4) as float) earliest_year,
                       cast(substring(issue_d, 5, 4) as float) - cast(substring(earliest_cr_line, 5, 4) as float) credit_length_in_years,
                       earliest_cr_line,
-                      cast(trim(regexp_replace(trim(regexp_replace(trim(regexp_replace(emp_length, '([ ]*+[a-zA-Z].*)|(n/a)', '')), '< 1', '0') ), '10\\\+', '10')) as float) emp_length,
+                      cast(trim(regexp_replace(trim(regexp_replace(trim(regexp_replace(emp_length, '([ ]*+[a-zA-Z].*)|(n/a)', '')), '< 1', '0') ), '10\\\\+', '10')) as float) emp_length,
                       trim(replace(verification_status, 'Source Verified', 'Verified')) verification_status,
                       total_pymnt,
                       loan_amnt,
@@ -332,7 +330,7 @@ lc_qscan_gold = PythonOperator(
 
 lc_gescan_gold = GreatExpectationsOperator(
     task_id='lc_ge_scan_gold',
-    checkpoint_name=GR_GOLD_CHECKPOINT,
+    checkpoint_name=GE_GOLD_CHECKPOINT,
     data_context_root_dir=GE_ROOT_DIR,
     dag=dag
 )

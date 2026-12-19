@@ -12,5 +12,8 @@
 ### Create .env file with credentials
 Using env-example as a template, create a `.env` file with appropriate values for the following required keys `DEPLOYMENT_NAME` and `PERSONAL_ACCESS_TOKEN`
 
-## Running Use Cases examples
-Once your environment is properly configured, you can modify any of the payloads in the accompanying [use-cases](use-cases) or [python-requests](python-requests) folders to easily perform the operations described there. See the individual python scripts in those folders for more details and explanation.
+## Run the examples
+
+The [client examples](use-cases) use the settings in your `.env` file. The
+[requests examples](../python-requests) have their own configuration in each
+script. For Sync, see the [standalone inventory example](../sync-container-inventory).

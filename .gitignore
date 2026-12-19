@@ -65,3 +65,8 @@ target/
 #Ipython Notebook
 .ipynb_checkpoints
 **.DS_Store
+
+# Local container inventory exports
+/inventory.jsonl
+/preview.jsonl
+/sync-container-inventory/*.jsonl

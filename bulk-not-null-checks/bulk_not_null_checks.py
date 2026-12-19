@@ -51,170 +51,188 @@ BASE_URL = BASE_URL.rstrip("/")
 HEADERS = {"Authorization": "Bearer " + API_TOKEN}
 
 
-# =============================================================================
-#  PART 1 - EXTRACT (GET): pull tables and columns out of Qualytics
-# =============================================================================
+def read_all_pages(endpoint, **filters):
+    """Read a complete list before creating any checks."""
+    rows = []
+    seen = set()
+    total = None
+    page = 1
+    while True:
+        response = requests.get(
+            f"{BASE_URL}/api/{endpoint}",
+            headers=HEADERS,
+            params={**filters, "page": page, "size": 100},
+            timeout=30,
+        )
+        response.raise_for_status()
+        data = response.json()
+        if total is None:
+            total = data["total"]
+        if data["page"] != page or data["total"] != total:
+            raise RuntimeError(f"Inconsistent {endpoint} page {page}")
+        for item in data["items"]:
+            if item["id"] in seen:
+                raise RuntimeError(f"Repeated {endpoint} ID {item['id']} on page {page}")
+            seen.add(item["id"])
+            rows.append(item)
+        if len(rows) == total:
+            return rows
+        if not data["items"] or len(rows) > total:
+            raise RuntimeError(f"Incomplete or inconsistent {endpoint} listing")
+        page += 1
 
-print()
-print("PART 1 - Reading tables and columns from datastore %s ..." % DATASTORE_ID)
-print()
 
-# --- 1a. Get the list of tables (Qualytics calls them "containers") ----------
-#     GET /api/containers?datastore=<id>
-response = requests.get(
-    BASE_URL + "/api/containers",
-    headers=HEADERS,
-    params={"datastore": DATASTORE_ID, "size": 100},
-)
-response.raise_for_status()  # stop with a clear error if something went wrong
-tables = response.json()["items"]
+def extract_columns():
+    print(f"PART 1 - Reading tables and columns from datastore {DATASTORE_ID} ...")
+    tables = read_all_pages("containers", datastore=DATASTORE_ID, sort_id="asc")
 
-# If specific table names were listed above, keep only those.
-if TABLE_NAMES:
-    wanted = [name.lower() for name in TABLE_NAMES]
-    tables = [t for t in tables if t["name"].lower() in wanted]
+    # If specific table names were listed above, keep only those.
+    if TABLE_NAMES:
+        wanted = [name.lower() for name in TABLE_NAMES]
+        tables = [t for t in tables if t["name"].lower() in wanted]
 
-if not tables:
-    sys.exit("No tables found - double-check DATASTORE_ID and TABLE_NAMES.")
+    if not tables:
+        sys.exit("No tables found - double-check DATASTORE_ID and TABLE_NAMES.")
 
-# --- 1b. For each table, get its columns (Qualytics calls them "fields") -----
-#     GET /api/fields?container_id=<table id>
-#
-# We collect everything into one "payload": a simple list where each entry
-# remembers the table, plus the column's name, id, and data type.
-payload = []
-for table in tables:
-    response = requests.get(
-        BASE_URL + "/api/fields",
-        headers=HEADERS,
-        params={"container_id": table["id"], "size": 100},
-    )
-    response.raise_for_status()
-    columns = response.json()["items"]
+    # --- 1b. For each table, get its columns (Qualytics calls them "fields") -----
+    #     GET /api/fields?container_id=<table id>
+    #
+    # We collect everything into one "payload": a simple list where each entry
+    # remembers the table, plus the column's name, id, and data type.
+    payload = []
+    for table in tables:
+        columns = read_all_pages("fields", container_id=table["id"])
 
-    print(
-        "  Table: %s  (id %s)  ->  %s columns"
-        % (table["name"], table["id"], len(columns))
-    )
-    for column in columns:
         print(
-            "      - %-30s  id: %-8s  type: %s"
-            % (column["name"], column["id"], column.get("type"))
+            "  Table: %s  (id %s)  ->  %s columns"
+            % (table["name"], table["id"], len(columns))
         )
-        payload.append(
-            {
-                "table_name": table["name"],
-                "table_id": table["id"],
-                "column_name": column["name"],
-                "column_id": column["id"],
-                "column_type": column.get("type"),
-            }
-        )
+        for column in columns:
+            print(
+                "      - %-30s  id: %-8s  type: %s"
+                % (column["name"], column["id"], column.get("type"))
+            )
+            payload.append(
+                {
+                    "table_name": table["name"],
+                    "table_id": table["id"],
+                    "column_name": column["name"],
+                    "column_id": column["id"],
+                    "column_type": column.get("type"),
+                }
+            )
 
-print()
-print("  Extracted %s columns across %s table(s)." % (len(payload), len(tables)))
+    print()
+    print("  Extracted %s columns across %s table(s)." % (len(payload), len(tables)))
+    return payload
 
 
-# =============================================================================
-#  PART 2 - CREATE (POST): turn that payload into Not Null checks, in bulk
-# =============================================================================
+def create_checks(payload):
+    # =============================================================================
+    #  PART 2 - CREATE (POST): turn that payload into Not Null checks, in bulk
+    # =============================================================================
 
-print()
-print("PART 2 - Creating Not Null checks (up to %s) ..." % MAX_CHECKS)
-print()
+    print()
+    print("PART 2 - Creating Not Null checks (up to %s) ..." % MAX_CHECKS)
+    print()
 
-# --- 2a. (Optional) create the tag so every check gets labeled ---------------
-#     POST /api/global-tags
-#     If the tag already exists Qualytics answers with an error - that is fine,
-#     it just means the label is already there, so we ignore it and move on.
-if TAG_NAME:
-    requests.post(
-        BASE_URL + "/api/global-tags",
-        headers=HEADERS,
-        json={"type": "global", "name": TAG_NAME, "color": "#2196F3"},
-    )
-
-# --- 2b. Create one Not Null check per column ---------------------------------
-#     POST /api/quality-checks
-#
-# Three things can happen for each column, and we keep count of all three:
-#   CREATED        - the check was created (the normal case)
-#   ALREADY EXISTS - Qualytics answers "409 Conflict" because an equivalent
-#                    check already covers that column (for example one that
-#                    Qualytics inferred automatically). Nothing gets duplicated;
-#                    that column was already protected. We note it and move on.
-#   error          - anything else (bad token, deleted column, ...)
-created = 0
-already_existed = 0
-errors = 0
-
-for entry in payload:
-    if created >= MAX_CHECKS:
-        print()
-        print("  Reached the safety limit of %s checks - stopping here." % MAX_CHECKS)
-        break
-
-    # This is the whole request body needed to create a check:
-    check = {
-        "container_id": entry["table_id"],  # which table
-        "fields": [entry["column_name"]],  # which column
-        "rule": "notNull",  # the rule type
-        "description": "%s must never be empty (created in bulk via the Qualytics API)"
-        % entry["column_name"],
-    }
+    # --- 2a. (Optional) create the tag so every check gets labeled ---------------
+    #     POST /api/global-tags
+    #     If the tag already exists Qualytics answers with an error - that is fine,
+    #     it just means the label is already there, so we ignore it and move on.
     if TAG_NAME:
-        check["tags"] = [TAG_NAME]
-
-    response = requests.post(
-        BASE_URL + "/api/quality-checks", headers=HEADERS, json=check
-    )
-
-    if response.ok:
-        created += 1
-        new_check = response.json()
-        print(
-            "  CREATED         check #%-6s %s . %s"
-            % (new_check.get("id", "?"), entry["table_name"], entry["column_name"])
-        )
-    elif response.status_code == 409:
-        # 409 Conflict = this column already has an equivalent check.
-        # The API even tells us which one, e.g.
-        #   "The existing check with id: 3381 conflicts"
-        already_existed += 1
-        detail = response.json().get("detail", "a check already exists")
-        print(
-            "  ALREADY EXISTS  %s . %s  (%s)"
-            % (entry["table_name"], entry["column_name"], detail)
-        )
-    else:
-        errors += 1
-        try:
-            detail = response.json().get("detail", "")
-        except ValueError:
-            detail = response.text[:120]
-        print(
-            "  error %s       %s . %s  (%s)"
-            % (response.status_code, entry["table_name"], entry["column_name"], detail)
+        requests.post(
+            BASE_URL + "/api/global-tags",
+            headers=HEADERS,
+            json={"type": "global", "name": TAG_NAME, "color": "#2196F3"},
+            timeout=30,
         )
 
+    # --- 2b. Create one Not Null check per column ---------------------------------
+    #     POST /api/quality-checks
+    #
+    # Three things can happen for each column, and we keep count of all three:
+    #   CREATED        - the check was created (the normal case)
+    #   ALREADY EXISTS - Qualytics answers "409 Conflict" because an equivalent
+    #                    check already covers that column (for example one that
+    #                    Qualytics inferred automatically). Nothing gets duplicated;
+    #                    that column was already protected. We note it and move on.
+    #   error          - anything else (bad token, deleted column, ...)
+    created = 0
+    already_existed = 0
+    errors = 0
 
-# =============================================================================
-#  Summary
-# =============================================================================
+    for entry in payload:
+        if created >= MAX_CHECKS:
+            print()
+            print("  Reached the safety limit of %s checks - stopping here." % MAX_CHECKS)
+            break
 
-print()
-print("=" * 62)
-print("Done!")
-print("   New checks created ....... %s" % created)
-if already_existed:
-    print("   Already existed ......... %s  (those columns were already" % already_existed)
-    print("                                 covered - nothing was duplicated)")
-if errors:
-    print("   Errors .................. %s  (see the messages above)" % errors)
-print("=" * 62)
-if TAG_NAME:
-    print(
-        "Tip: in the Qualytics app, filter checks by the tag '%s' to see them all."
-        % TAG_NAME
-    )
-print()
+        # This is the whole request body needed to create a check:
+        check = {
+            "container_id": entry["table_id"],  # which table
+            "fields": [entry["column_name"]],  # which column
+            "rule": "notNull",  # the rule type
+            "description": "%s must never be empty (created in bulk via the Qualytics API)"
+            % entry["column_name"],
+        }
+        if TAG_NAME:
+            check["tags"] = [TAG_NAME]
+
+        response = requests.post(
+            BASE_URL + "/api/quality-checks", headers=HEADERS, json=check, timeout=30
+        )
+
+        if response.ok:
+            created += 1
+            new_check = response.json()
+            print(
+                "  CREATED         check #%-6s %s . %s"
+                % (new_check.get("id", "?"), entry["table_name"], entry["column_name"])
+            )
+        elif response.status_code == 409:
+            # 409 Conflict = this column already has an equivalent check.
+            # The API even tells us which one, e.g.
+            #   "The existing check with id: 3381 conflicts"
+            already_existed += 1
+            detail = response.json().get("detail", "a check already exists")
+            print(
+                "  ALREADY EXISTS  %s . %s  (%s)"
+                % (entry["table_name"], entry["column_name"], detail)
+            )
+        else:
+            errors += 1
+            try:
+                detail = response.json().get("detail", "")
+            except ValueError:
+                detail = response.text[:120]
+            print(
+                "  error %s       %s . %s  (%s)"
+                % (response.status_code, entry["table_name"], entry["column_name"], detail)
+            )
+
+
+    # =============================================================================
+    #  Summary
+    # =============================================================================
+
+    print()
+    print("=" * 62)
+    print("Done!")
+    print("   New checks created ....... %s" % created)
+    if already_existed:
+        print("   Already existed ......... %s  (those columns were already" % already_existed)
+        print("                                 covered - nothing was duplicated)")
+    if errors:
+        print("   Errors .................. %s  (see the messages above)" % errors)
+    print("=" * 62)
+    if TAG_NAME:
+        print(
+            "Tip: in the Qualytics app, filter checks by the tag '%s' to see them all."
+            % TAG_NAME
+        )
+    print()
+
+
+if __name__ == "__main__":
+    create_checks(extract_columns())

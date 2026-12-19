@@ -1,5 +1,7 @@
 # Qualytics API client
 
+After setup, see [Running operations](use-cases/operations) to start a Sync, Profile or Scan and wait for its result.
+
 ## Installation & Configuration
 
 ### Creation of virtual environment & installation of requirements

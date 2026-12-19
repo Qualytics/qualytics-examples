@@ -1,11 +1,17 @@
 # Qualytics Examples
 
-This repository contains example code for interacting and integrating with the Qualytics platform.
+Start with the [API readiness check](api-readiness-check) to verify access to
+your Qualytics instance. Then choose an example for the task you want to run.
 
-## Layout
+| Example | What it does |
+| --- | --- |
+| [API readiness check](api-readiness-check) | Test connectivity and token access with four read-only calls in Python or curl. |
+| [Sync and export a container inventory](sync-container-inventory) | Refresh source datastores and export table and view statuses, asset URIs and optional column names. Use `--export-only` for a read-only preview. |
+| [Bulk Not Null checks](bulk-not-null-checks) | Create checks for columns in selected tables. |
+| [Python requests](python-requests) | Explore individual calls for datastores, containers, operations and anomalies. |
+| [Python client examples](python-client-examples) | Use the bundled generated client to call the API. |
+| [Airflow medallion pipeline](airflow-medallion) | Run Qualytics scans during a multi-stage Snowflake load and handle anomalies. |
 
--  [airflow-medallion](airflow-medallion): example code for an Airflow data engineering pipeline that utilizes Qualytics to identify, manage and remediate potential data anomalies.
--  [python-client-examples](python-client-examples): example demonstrating how to use the Qualytics python client to perform common use-cases with the API
--  [api-readiness-check](api-readiness-check): beginner-friendly readiness check that verifies the API is up and your token works — four read-only calls, available as a simple Python script and as copy-paste curl commands
-
-
+Some older examples use the former Catalog operation name. For the current
+[Sync API](https://userguide.qualytics.io/operations/sync/sync/), see the
+[standalone Python example](sync-container-inventory/sync_inventory.py).
